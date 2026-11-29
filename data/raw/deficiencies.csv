@@ -1,0 +1,13 @@
+entry_id,code,facility,category,finding,survey_date,notice_date,current_status,source_id
+1,001L,Well 1,Source infrastructure,Well seal deficiencies,2024-08-21,2025-02-05,Unknown,NOV
+2,002O,Well 2,Source infrastructure,Source cross-connection,2024-08-21,2025-02-05,Unknown,NOV
+3,001K,Well 1,Source infrastructure,Well surface construction issue,2024-08-21,2025-02-05,Unknown,NOV
+4,001J,Well 2,Source infrastructure,Inadequate well security,2024-08-21,2025-02-05,Unknown,NOV
+5,004A,Treatment plant 1,Treatment,Insufficient critical replacement equipment,2024-08-21,2025-02-05,Unknown,NOV
+6,005A,Treatment plant 1,Treatment,Insufficient process controls,2024-08-21,2025-02-05,Unknown,NOV
+7,001E,Treatment plant 1,Maintenance,Facility housekeeping concern,2024-08-21,2025-02-05,Unknown,NOV
+8,001E,Main booster station,Maintenance,Facility housekeeping concern,2024-08-21,2025-02-05,Unknown,NOV
+9,002P,Nacimiento Road booster station,Distribution,Pump cross-connection,2024-08-21,2025-02-05,Unknown,NOV
+10,006M,Storage tank 2,Storage,Tank inspection not recent,2024-08-21,2025-02-05,Unknown,NOV
+11,002U,Systemwide,Staffing,Operator certification deficiency,2024-08-21,2025-02-05,Unknown,NOV
+12,005H,Systemwide,Management,Management policies adversely affecting operations,2024-08-21,2025-02-05,Unknown,NOV

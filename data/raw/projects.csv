@@ -1,0 +1,7 @@
+project_id,rank,project,sector,funded_to_date_usd,fy2026_usd,fy2027_usd,fy2028_usd,fy2029_usd,fy2030_usd,total_cost_usd,not_yet_funded_usd,phased,source_id
+31509,1,Water meter replacement,Drinking water,$0,"$500,000",0,0,0,0,"$500,000","$500,000",No,ICIP
+35248,2,La Loma Estates tank replacement,Drinking water,"$3,804,000","$3,804,000",0,0,0,0,"$7,608,000","$3,804,000",Yes,ICIP
+28312,3,Treatment plant to Hwy 550 waterline,Drinking water,"$100,000",0,"$4,700,000",0,0,0,"$4,800,000","$4,700,000",Yes,ICIP
+36007,4,Lift station and sewer line,Wastewater,"$314,000",0,"$1,257,000",0,0,0,"$1,571,000","$1,257,000",No,ICIP
+40519,1,Park ADA restrooms and concession building,Other,0,0,0,"$500,000",0,0,"$500,000","$500,000",No,ICIP
+40528,2,Parks and recreation improvements,Other,0,0,0,"$2,300,000",0,0,"$2,300,000","$2,300,000",No,ICIP

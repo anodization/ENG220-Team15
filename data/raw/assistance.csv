@@ -1,0 +1,34 @@
+date,action_code,action,source_id
+2026-09-14,FOL,Follow-up review,DWW
+2026-05-08,ACK,Acknowledgment without review,DWW
+2026-02-06,ASM,Environmental assessment,DWW
+2026-02-05,ASM,Environmental assessment,DWW
+2025-09-22,GIE,Engineering plan review,DWW
+2023-04-10,TAR,Technical assistance request response,DWW
+2023-04-10,CFA,Funding assistance,DWW
+2023-04-10,TAP,Technical assistance provided,DWW
+2023-04-06,TAR,Technical assistance request response,DWW
+2023-04-06,CFA,Funding assistance,DWW
+2023-03-30,TAP,Technical assistance provided,DWW
+2023-03-29,CAR,Assistance request response,DWW
+2023-03-28,CAR,Assistance request response,DWW
+2023-03-27,TAP,Technical assistance provided,DWW
+2023-03-02,TAP,Technical assistance provided,DWW
+2023-03-01,TAP,Technical assistance provided,DWW
+2022-11-14,TAP,Technical assistance provided,DWW
+2022-08-08,TAR,Technical assistance request response,DWW
+2022-08-03,TAP,Technical assistance provided,DWW
+2022-07-06,TAR,Technical assistance request response,DWW
+2022-07-05,CAR,Assistance request response,DWW
+2022-03-31,CRT,Substantial completion certification (unspecified project),DWW
+2022-02-02,TAP,Technical assistance provided,DWW
+2022-01-31,TAP,Technical assistance provided,DWW
+2021-08-19,CAR,Assistance request response,DWW
+2021-08-04,CAR,Assistance request response,DWW
+2021-08-02,CFA,Funding assistance,DWW
+2021-07-30,CAS,Complaint assistance,DWW
+2021-06-25,TAP,Technical assistance provided,DWW
+2021-06-23,TAP,Technical assistance provided,DWW
+2021-06-14,TAP,Technical assistance provided,DWW
+2021-04-13,TAP,Technical assistance provided,DWW
+2021-03-15,TAP,Technical assistance provided,DWW
