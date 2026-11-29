@@ -1,0 +1,10 @@
+date,metric,value,unit,meaning,source_id
+2024-08-21,Affected-area pressure,20,psi,Historical field reading; not system-wide average,SURVEY
+2025-04-01,Announced La Loma project,2000000,USD,Do not add to ICIP totals; scope may overlap,USACE
+2025-04-01,Federal cost share,75,percent,Announced share,USACE
+2025-04-01,Village cost share,25,percent,Announced share,USACE
+2025-04-01,Planned tank volume,450000,gallons,Phase 2 subject to funding,USACE
+2025-04-01,Planned distribution line,1630,ft,Phase 1 planned length,USACE
+2025-04-01,Planned pipe diameter,8,in,Phase 1 planned diameter,USACE
+2020-04-01,Village population,628,people,2020 Census; not utility service population,CENSUS
+2026-08-24,Proposed wastewater discharge limit,14400,gal/day,Draft DP-1923 proposal; not approved flow or production,PERMIT
