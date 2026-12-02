@@ -1,0 +1,6 @@
+system,system_id,county,population_served,project,requested_usd,status,score,source_id
+Lower des Montes MDWCA,NM3574729,Taos,541,Regional interconnection,770000,Recommended,92,PPL
+El Valle de Los Ranchos authority,NM3503129;NM3506329,Taos,1470,Well 6 water line phase,500000,Recommended,57,PPL
+Cedar Creek Water Cooperative,NM3500423,Sandoval,141,Storage tank addition,175000,Not recommended at this time,,PPL
+Des Moines Water System,NM3527131,Union,218,Water system upgrade,2700000,Not recommended at this time,,PPL
+Pendaries Village MDWCA,NM3574125,San Miguel,500,Water system improvements,7000000,Not recommended at this time,,PPL

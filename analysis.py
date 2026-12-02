@@ -6,7 +6,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 ROOT=Path(__file__).resolve().parent
-RAW=ROOT/'data/raw'; CLEAN=ROOT/'data/clean'; FIG=ROOT/'figures'
+RAW=ROOT/'data'; CLEAN=ROOT/'output'; FIG=ROOT/'figures'
 MONEY=['funded_to_date_usd',*[f'fy{y}_usd' for y in range(2026,2031)],'total_cost_usd','not_yet_funded_usd']
 def clean_projects(df):
     df=df.copy(); df.columns=df.columns.str.strip()
@@ -37,6 +37,10 @@ def load_and_clean():
     # Do not deduplicate repeated regulatory codes at distinct facilities or same-day actions.
     if tables['assistance'].duplicated().any(): raise ValueError('Duplicate assistance row: verify source before removing')
     if not all(set(s.split(';'))<=source_ids for s in tables['barriers'].source_ids): raise ValueError('Invalid barrier sources')
+    for name, parts, total in [('nm_comparison',['funded_to_date_usd','not_yet_funded_usd'],'total_cost_usd'),('funding_cases',['repayable_usd','nonrepayable_usd'],'reported_financing_usd')]:
+        d=tables[name]
+        if d[parts+[total]].isna().any().any() or (d[parts+[total]]<0).any().any() or not (d[parts].sum(axis=1)==d[total]).all():
+            raise ValueError(f'Amounts do not reconcile in {name}')
     return tables
 
 def run():
@@ -54,5 +58,9 @@ def run():
     fig,ax=plt.subplots(figsize=(8,3.6)); years=t['assistance'].date.dt.year.value_counts().reindex(range(2021,2027),fill_value=0);ax.bar(years.index,years.values,color='#177E89');ax.set_ylabel('Recorded entries');ax.set_title('NMED assistance actions, 2021–2026',loc='left',fontweight='bold');ax.set_xticks(years.index);ax.set_xlabel('2026 is partial through Sep 14; zero means none listed in extract');save(fig,'assistance.png')
     f=t['finance'].set_index('metric').amount_usd
     fig,ax=plt.subplots(figsize=(8,3.6)); vals=[f['Total operating revenues']/1e6,f['Total operating expenses']/1e6]; bars=ax.bar(['Operating revenues','Operating expenses'],vals,color=['#177E89','#D59A44']);ax.bar_label(bars,labels=[f'${v:.3f}M' for v in vals],padding=4);ax.set_ylim(0,1.5);ax.set_ylabel('Millions of USD');ax.set_title('FY2024 water and sewer fund | Operating snapshot',loc='left',fontweight='bold');save(fig,'finance.png')
+    peers=t['nm_comparison'].groupby('community')[['funded_to_date_usd','not_yet_funded_usd']].sum()
+    fig,ax=plt.subplots(figsize=(8,4)); peers.div(1e6).plot.barh(stacked=True,ax=ax,color=['#177E89','#D59A44']);ax.set_xlabel('Millions of USD');ax.set_title('Water and wastewater plans: selected NM villages');ax.legend(['Funded to date','Not yet funded']);save(fig,'nm_comparison.png')
+    cases=t['funding_cases'].set_index('community')[['repayable_usd','nonrepayable_usd']]
+    fig,ax=plt.subplots(figsize=(9,4));cases.div(1e6).plot.barh(stacked=True,ax=ax,color=['#177E89','#D59A44']);ax.set_xlabel('Millions of USD');ax.set_title('Selected funding cases (reported financing)');ax.legend(['Repayable','Nonrepayable']);save(fig,'funding_cases.png')
     print(json.dumps(summary,indent=2));return summary
 if __name__=='__main__': run()
