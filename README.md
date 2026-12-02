@@ -16,7 +16,7 @@ Cuba is a small village in New Mexico with important water and wastewater projec
 ## What we found
 The FY2026–2030 state capital plan lists four water and sewer projects in Cuba, totaling $14.479 million. Of that amount, $10.261 million (70.9%) was listed as not yet funded. This is a planning record, not the Village's current bank balance. A February 2025 state notice lists 12 water-system deficiencies. The FY2024 water and sewer fund reported a $749,901 operating loss, including depreciation. These records help explain why repairs, staffing and affordable financing all matter. They do not establish the current condition of every facility.
 
-Our comparisons include San Ysidro and Reserve from the same capital plan, selected New Mexico DWSRF applications, and successful funding examples from New Mexico and other states.
+Our comparisons include San Ysidro and Reserve from the same capital plan, selected New Mexico DWSRF applications, and funding examples from Magdalena, Anthony and other states. We also compare planned needs per 2020 municipal resident, rather than treating the Village population as the water system's customer count.
 
 ## Repository guide
 | File or folder | What it contains |

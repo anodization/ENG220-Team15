@@ -99,7 +99,10 @@ def main():
         st.subheader("What we propose")
         st.write("The coalition could help Cuba identify which project phases are ready to apply for funding, get engineering assistance for the remaining work, and match each project with eligible state or federal programs. A separate USACE announcement describes La Loma's planned federal and local cost share; we do not add that announcement to the ICIP because the scopes may overlap.")
         table(d,"capital_projects")
-        refs(t,"ICIP","USACE","P07","P08")
+        st.subheader("La Loma: why the dates of these records matter")
+        st.write("The April 2025 USACE announcement described a planned 450,000-gallon tank. A January 2026 draft environmental assessment describes a proposed 470,000-gallon replacement. It also reports that the existing system serves around 1,500 year-round residents, which is different from the population living inside the Village boundaries. The assessment explains the need for replacement and the condition of the old tank at the time of the report. Neither document proves the new tank has been completed.")
+        table(t["observations"][t["observations"].source_id=="LALOMA_EA"],"la_loma_assessment")
+        refs(t,"ICIP","USACE","LALOMA_EA","P07","P08")
     elif page=="System deficiencies":
         st.header("Problems identified in the water system")
         st.write("The New Mexico Environment Department (NMED) inspects public water systems. A February 2025 notice lists 12 deficiencies following an August 2024 sanitary survey. We grouped those entries by the part of the system involved, rather than counting them as separate current violations.")
@@ -156,9 +159,15 @@ def main():
         funding_chart(totals,"peer_dollars","community")
         chart(px.bar(totals,x="community",y="unfunded_pct",text_auto=".1f",color_discrete_sequence=[GOLD],labels={"community":"","unfunded_pct":"Percent not yet funded"},range_y=[0,110]),"peer_pct")
         st.write("Cuba has the largest dollar gap of these three villages, but Reserve and San Ysidro have higher percentages of their plans listed as unfunded. This shows how widespread the problem can be, and why a fair comparison needs both dollars and percentages. The sample cannot establish that Cuba receives less overall support.")
+        populations=d.groupby("community",as_index=False).municipal_population_2020.first()
+        totals=totals.merge(populations,on="community",how="left")
+        totals["gap_per_2020_resident_usd"]=totals.not_yet_funded_usd/totals.municipal_population_2020
+        st.subheader("Accounting for village size")
+        chart(px.bar(totals,x="community",y="gap_per_2020_resident_usd",text_auto=",.0f",color_discrete_sequence=[TEAL],labels={"community":"","gap_per_2020_resident_usd":"Planned gap per 2020 municipal resident (USD)"}),"peer_per_person")
+        st.write("Dividing by the 2020 Census population gives another way to understand the scale of each village's planned needs. This is not a household bill or the cost per water customer. Water systems can serve people outside municipal boundaries, as Cuba's own 2026 draft assessment illustrates.")
         table(totals,"community_totals")
         table(d,"community_projects")
-        refs(t,"NMPEER")
+        refs(t,"NMPEER","CENSUS","LALOMA_EA")
         st.divider()
         st.subheader("Examples from the state funding process")
         st.write("The September FY2027 DWSRF base and general supplemental list recommends two regional water projects to NMFA and separately lists pre-applications not recommended at that time. The table shows five examples. Cuba did not appear in the searchable text of the two September lists we examined. This does not establish whether Cuba applied in other rounds or received other financing.")
@@ -179,9 +188,9 @@ def main():
         for row in c.itertuples():
             st.markdown(f"**{row.community}, {row.state} — {row.project}**")
             st.write(row.result+". What Cuba can learn: "+row.lesson+".")
-        st.write("Anthony is a New Mexico example of working with USDA when construction costs increase. Harrington used an affordability analysis and technical assistance to support a waterline project. Youngsville obtained partial loan forgiveness, and a small community near Lewes used a water-system partnership and fully forgiven loans. These outcomes illustrate possible approaches, not funding guarantees for Cuba.")
+        st.write("Anthony is a New Mexico example of working with USDA when construction costs increase. Magdalena is another example of a small village obtaining a mix of grants and loans while still facing broader infrastructure costs; its 2024 report does not say that all the work was finished. Harrington used an affordability analysis and technical assistance to support a waterline project. Youngsville obtained partial loan forgiveness, and a small community near Lewes used a water-system partnership and fully forgiven loans. These outcomes illustrate possible approaches, not funding guarantees for Cuba.")
         table(c,"funding_cases")
-        refs(t,"ANTHONY","EPACASE")
+        refs(t,"ANTHONY","MAG2024","EPACASE")
     elif page=="Funding and policy":
         st.header("Funding programs and policy solutions")
         st.write("Our 16 research questions cover barriers from planning and funding through construction and maintenance. The programs listed here are possible resources for Cuba. We use the original laws and agency descriptions to explain what each program does, rather than assuming the Village qualifies or has been denied.")
@@ -197,7 +206,7 @@ def main():
         "The New Mexico Match Fund can help eligible applicants meet federal matching requirements. This could make a federal partnership more affordable.",
         "New Mexico's Regional Water System Resiliency Act creates a framework for regional water authorities. Shared operators or services may reduce pressure on small systems.",
         "EPA describes several partnership options, including informal cooperation and contract services. The Village could explore these without immediately giving up ownership.",
-        "The 2025 USACE announcement describes a phased La Loma project and a 75/25 cost share. The Village's actual obligations depend on the project agreement and phase.",
+        "The 2025 USACE announcement describes a phased La Loma project and a 75/25 cost share; the January 2026 draft assessment describes a later proposed tank size. The Village's actual obligations depend on the project agreement and phase.",
         "USDA Rural Development offers loans and grants for eligible rural water and sewer projects. Combining programs may help address a larger infrastructure need.",
         "USDA's predevelopment grants can cover up to the lesser of $60,000 or 75% of eligible planning costs. The remaining match still needs to come from eligible sources.",
         "DFA's Capital Navigation and Funding Bureau helps communities identify funding options. It could help match Cuba's projects to the right programs.",

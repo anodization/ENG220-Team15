@@ -31,7 +31,12 @@ def load_and_clean():
             for c in t.select_dtypes('object'):
                 t[c]=t[c].str.strip()
         for c in ['date','survey_date','notice_date']:
-            if c in t: t[c]=pd.to_datetime(t[c],format='%Y-%m-%d',errors='raise')
+            if c in t:
+                if name=='observations':
+                    # Keep month-only source dates without inventing a day.
+                    pd.to_datetime(t[c],format='mixed',errors='raise')
+                else:
+                    t[c]=pd.to_datetime(t[c],format='%Y-%m-%d',errors='raise')
     if tables['deficiencies'].entry_id.duplicated().any(): raise ValueError('Duplicate deficiency entry')
     f=tables['finance'].set_index('metric').amount_usd
     if f['Total operating revenues'] != f['Service charges'] + f['State operating grants'] or f['Total operating expenses'] != f['Other operating expenses'] + f['Depreciation'] or f['Operating income (loss)'] != f['Total operating revenues'] - f['Total operating expenses']: raise ValueError('FY2024 audit values do not reconcile')
@@ -43,6 +48,8 @@ def load_and_clean():
         if d[parts+[total]].isna().any().any() or (d[parts+[total]]<0).any().any() or not (d[parts].sum(axis=1)==d[total]).all():
             raise ValueError(f'Amounts do not reconcile in {name}')
     peers=tables['nm_comparison']
+    if not set(peers.population_source_id)<=source_ids: raise ValueError('Unknown population source')
+    if (peers.municipal_population_2020<=0).any() or (peers.groupby('community').municipal_population_2020.nunique()!=1).any(): raise ValueError('Inconsistent population denominator')
     if peers[['community','project_id']].duplicated().any(): raise ValueError('Duplicate comparison project')
     cuba=peers[peers.community=='Cuba'].set_index('project_id')
     core=tables['projects'].query("sector != 'Other'").set_index('project_id')

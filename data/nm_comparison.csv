@@ -1,10 +1,10 @@
-community,entity_code,project_id,project,sector,funded_to_date_usd,not_yet_funded_usd,total_cost_usd,printed_page,source_id
-Cuba,29003,31509,Water meter replacement,Drinking water,0,500000,500000,49,NMPEER
-Cuba,29003,35248,La Loma Estates tank replacement,Drinking water,3804000,3804000,7608000,49,NMPEER
-Cuba,29003,28312,Waterline replacement,Drinking water,100000,4700000,4800000,49,NMPEER
-Cuba,29003,36007,Lift station and sewer line,Wastewater,314000,1257000,1571000,49,NMPEER
-Reserve,28001,25874,Wastewater treatment plant improvements,Wastewater,113400,1600000,1713400,141,NMPEER
-Reserve,28001,32657,Storage tank and water improvements,Drinking water,0,500000,500000,141,NMPEER
-San Ysidro,29185,24440,Land easement acquisition,Wastewater,0,100000,100000,161,NMPEER
-San Ysidro,29185,16496,Water storage tank refurbishment,Drinking water,0,150000,150000,161,NMPEER
-San Ysidro,29185,15400,Wastewater treatment plant,Wastewater,0,1819800,1819800,161,NMPEER
+community,entity_code,project_id,project,sector,funded_to_date_usd,not_yet_funded_usd,total_cost_usd,printed_page,source_id,municipal_population_2020,population_source_id
+Cuba,29003,31509,Water meter replacement,Drinking water,0,500000,500000,49,NMPEER,628,CENSUS
+Cuba,29003,35248,La Loma Estates tank replacement,Drinking water,3804000,3804000,7608000,49,NMPEER,628,CENSUS
+Cuba,29003,28312,Waterline replacement,Drinking water,100000,4700000,4800000,49,NMPEER,628,CENSUS
+Cuba,29003,36007,Lift station and sewer line,Wastewater,314000,1257000,1571000,49,NMPEER,628,CENSUS
+Reserve,28001,25874,Wastewater treatment plant improvements,Wastewater,113400,1600000,1713400,141,NMPEER,293,CENSUS
+Reserve,28001,32657,Storage tank and water improvements,Drinking water,0,500000,500000,141,NMPEER,293,CENSUS
+San Ysidro,29185,24440,Land easement acquisition,Wastewater,0,100000,100000,161,NMPEER,166,CENSUS
+San Ysidro,29185,16496,Water storage tank refurbishment,Drinking water,0,150000,150000,161,NMPEER,166,CENSUS
+San Ysidro,29185,15400,Wastewater treatment plant,Wastewater,0,1819800,1819800,161,NMPEER,166,CENSUS

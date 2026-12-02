@@ -10,7 +10,7 @@ section,barrier,source_ids,next_question,evidence_status
 9,Federal local match,MATCH;USACE;P09,Reconcile match obligations and eligibility,Historical cost-share evidence
 10,Specialist staffing,SB1;NOV;P10,Check certification and staffing needs,Historical certification evidence
 11,Shared services,SB1;P11,Discuss retained ownership and shared operator options,Unknown
-12,La Loma status,USACE;ICIP;P12,"Request contract milestones, phase scope and balances",Historical announcement
+12,La Loma status,USACE;ICIP;P12;LALOMA_EA,"Request contract milestones, phase scope and balances",Historical announcement
 13,Federal alternatives,USDA;P13,Review project eligibility with USDA,Unknown
 14,USDA predevelopment,PPG;P14,Identify missing preliminary engineering deliverables,Unknown
 15,Funding navigation,TAG;DFA;P15,Request project-to-program mapping session,Unknown
