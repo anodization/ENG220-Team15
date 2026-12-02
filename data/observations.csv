@@ -8,3 +8,7 @@ date,metric,value,unit,meaning,source_id
 2025-04-01,Planned pipe diameter,8,in,Phase 1 planned diameter,USACE
 2020-04-01,Village population,628,people,2020 Census; not utility service population,CENSUS
 2026-08-24,Proposed wastewater discharge limit,14400,gal/day,Draft DP-1923 proposal; not approved flow or production,PERMIT
+2026-01,Water system service population,1500,people,Approximate year-round residents served per January 2026 draft EA; not the 2020 Village population,LALOMA_EA
+2026-01,Proposed La Loma replacement tank,470000,gallons,January 2026 draft EA design; earlier 2025 announcement described 450000 gallons,LALOMA_EA
+2026-01,Active wells,2,wells,Existing system described in January 2026 draft EA,LALOMA_EA
+2026-01,Existing storage tanks combined capacity,925000,gallons,Existing two tanks described in draft EA; excludes separate clear-well,LALOMA_EA
