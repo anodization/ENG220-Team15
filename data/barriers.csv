@@ -1,0 +1,17 @@
+section,barrier,source_ids,next_question,evidence_status
+1,Funding competitiveness,WPF;HB109;P01,Request recent application scores and eligibility results,Unknown
+2,Predevelopment capacity,WPF;TAG;P02,Confirm TAP use and engineering needs,Unknown
+3,Legislative approval,HB109;P03,Ask whether chaptered process reduced delays,Unknown
+4,State funding capacity,WPF;P04,Compare award pool and applications; request ranking,Unknown
+5,Physical infrastructure,DWSRF;ICIP;NOV;P05,Confirm current projects and DWSRF priority list,Historical infrastructure evidence
+6,Debt affordability,DWSRF;AUDIT;P06,Obtain operating budget and forgiveness eligibility,Unknown
+7,Project prioritization,ICIP;P07,Verify current ICIP order and project status,Historical plan exists
+8,Capital outlay,DFA;ICIP;P08,Confirm appropriations and remaining phase costs,Unknown
+9,Federal local match,MATCH;USACE;P09,Reconcile match obligations and eligibility,Historical cost-share evidence
+10,Specialist staffing,SB1;NOV;P10,Check certification and staffing needs,Historical certification evidence
+11,Shared services,SB1;P11,Discuss retained ownership and shared operator options,Unknown
+12,La Loma status,USACE;ICIP;P12,"Request contract milestones, phase scope and balances",Historical announcement
+13,Federal alternatives,USDA;P13,Review project eligibility with USDA,Unknown
+14,USDA predevelopment,PPG;P14,Identify missing preliminary engineering deliverables,Unknown
+15,Funding navigation,TAG;DFA;P15,Request project-to-program mapping session,Unknown
+16,Post-award delivery,DWW;DFA;P16,Identify bottleneck owner and status for each award,Unknown
