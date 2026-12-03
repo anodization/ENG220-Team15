@@ -1,4 +1,5 @@
 """Public research dashboard for ENG 220 Team 15."""
+import logging
 import pandas as pd
 import plotly.express as px
 import streamlit as st
@@ -11,8 +12,9 @@ PAGES = ["Project overview", "Capital projects", "System deficiencies",
          "Agency assistance", "Utility finances", "Community comparisons",
          "Funding and policy", "Financial models", "Project milestones", "Research sources"]
 
-@st.cache_data
 def data():
+    # These small CSVs are cheap to reload. Do not cache a snapshot across
+    # deployments: changing a CSV or its columns must take effect on rerun.
     return load_and_clean()
 
 def chart(fig, key):
@@ -34,6 +36,9 @@ def refs(t, *ids):
             st.caption(r.scope_note)
 
 def funding_chart(df, key, y="project"):
+    if df.empty:
+        st.info("Select at least one category to see the funding chart.")
+        return
     names={"funded_to_date_usd":"Funded to date","not_yet_funded_usd":"Not yet funded"}
     long=df.rename(columns=names)
     fig=px.bar(long,x=list(names.values()),y=y,orientation="h",
@@ -202,7 +207,12 @@ def main():
     page=st.session_state.water_page
     st.title("Water Infrastructure in Cuba, New Mexico")
     st.caption("Understanding the funding, engineering and policy challenges facing rural water systems • UNM ENG 220")
-    t=data()
+    try:
+        t=data()
+    except (OSError, ValueError, KeyError, AttributeError):
+        logging.getLogger(__name__).exception("Research data failed validation")
+        st.error("The research data could not be loaded. Please refresh the page. If the problem continues, contact the project team.")
+        st.stop()
     w=t["projects"].query("sector != 'Other'")
     total=w.total_cost_usd.sum()
     gap=w.not_yet_funded_usd.sum()
@@ -260,6 +270,8 @@ def main():
         cats=st.multiselect("Choose categories",list(t["deficiencies"].category.unique()),default=list(t["deficiencies"].category.unique()))
         d=t["deficiencies"][t["deficiencies"].category.isin(cats)]
         counts=d.groupby("category").size().rename("entries").reset_index().sort_values("entries")
+        if d.empty:
+            st.info("No deficiency entries match the selected categories.")
         fig=px.bar(counts,x="entries",y="category",orientation="h",text="entries",color_discrete_sequence=[TEAL],labels={"entries":"Notice entries","category":""})
         fig.update_xaxes(dtick=1)
         chart(fig,"deficiencies")
@@ -276,6 +288,8 @@ def main():
         yr=st.slider("Year range",2021,2026,(2021,2026))
         actions=st.multiselect("Action types",sorted(a.action.unique()),default=sorted(a.action.unique()))
         d=a[a.year.between(*yr)&a.action.isin(actions)]
+        if d.empty:
+            st.info("No assistance records match these filters.")
         groups=d.groupby(["year","action"]).size().rename("entries").reset_index()
         fig=px.bar(groups,x="year",y="entries",color="action",labels={"entries":"Recorded actions","year":"Year","action":"Action"})
         fig.update_xaxes(dtick=1,range=[yr[0]-.5,yr[1]+.5])
@@ -305,6 +319,8 @@ def main():
         p=t["nm_comparison"]
         chosen=st.multiselect("Choose villages",list(p.community.unique()),default=list(p.community.unique()))
         d=p[p.community.isin(chosen)]
+        if d.empty:
+            st.info("Choose at least one village to compare its infrastructure needs.")
         totals=d.groupby("community",as_index=False)[["funded_to_date_usd","not_yet_funded_usd","total_cost_usd"]].sum()
         totals["unfunded_pct"]=100*totals.not_yet_funded_usd/totals.total_cost_usd
         funding_chart(totals,"peer_dollars","community")
@@ -333,6 +349,8 @@ def main():
         cases=t["funding_cases"]
         selected=st.multiselect("Choose funding examples",list(cases.community),default=list(cases.community))
         c=cases[cases.community.isin(selected)].copy()
+        if c.empty:
+            st.info("Choose at least one funding example to see its financing breakdown.")
         c["nonrepayable_pct"]=100*c.nonrepayable_usd/c.reported_financing_usd
         display=c.rename(columns={"repayable_usd":"Repayable loans","nonrepayable_usd":"Grants and forgiven principal"})
         chart(px.bar(display,x=["Repayable loans","Grants and forgiven principal"],y="community",orientation="h",color_discrete_sequence=[TEAL,GOLD],labels={"value":"US dollars","community":"","variable":"Financing"}),"cases")
@@ -346,10 +364,10 @@ def main():
         st.header("16 actions for funding and delivery")
         st.write("Our research began with 16 possible problems. We turned them into proposals aimed at the organizations and programs that can actually help Cuba. The original point numbers are kept to match the presentation, but the actions are arranged by their common funding agency or initiative. We distinguish what the records show from what the Village and coalition propose to do.")
         p=t["barriers"]
-        target=st.selectbox("Choose an organization or initiative",["All organizations and initiatives"]+list(p.target.unique()))
+        target=st.selectbox("Choose an organization or initiative",["All organizations and initiatives"]+list(p["target"].unique()))
         q=st.text_input("Search proposals",placeholder="Try planning, staffing, match or La Loma")
         if target!="All organizations and initiatives":
-            p=p[p.target==target]
+            p=p[p["target"]==target]
         p=p[p.astype(str).apply(lambda x:x.str.contains(q,case=False,regex=False)).any(axis=1)]
         if p.empty:
             st.info("No proposals match this search.")
