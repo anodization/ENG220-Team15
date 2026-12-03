@@ -30,3 +30,28 @@ def test_comparisons_and_sources():
     c=t['funding_cases']
     assert (c.repayable_usd+c.nonrepayable_usd==c.reported_financing_usd).all()
     assert len(t['priority_examples'])==5
+
+def test_presentation_alignment():
+    t=load_and_clean()
+    assert list(t['barriers'].section)==[1,3,4,2,5,6,15,16,9,7,8,10,11,12,13,14]
+    assert t['barriers'].target.nunique()==5
+    j=t['desalination'].set_index('record_id').loc['J2445']
+    assert j.amount_usd==1500000
+    assert j.expended_usd==1128779
+    assert j.balance_usd==371221
+    assert len(t['funding_paths'])==5
+    assert len(t['project_milestones'])==6
+
+def test_models():
+    from models import staffing,local_match,match_balance,financing,planning_grant
+    assert staffing(47500,65,500)['break_even_hours']==pytest.approx(730.76923)
+    assert local_match(2000000,75)['local']==500000
+    assert match_balance(470469,250000)['remaining']==220469
+    assert match_balance(100,200)['remaining']==0
+    assert financing(4800000,90,0,20)['principal']==480000
+    assert financing(4800000,75,0,20)['annual_payment']==60000
+    assert financing(1000,0,5,1)['annual_payment']==pytest.approx(1050)
+    assert planning_grant(80000)=={'grant':60000,'applicant':20000}
+    assert planning_grant(120000)=={'grant':60000,'applicant':60000}
+    with pytest.raises(ValueError): staffing(47500,0,500)
+    with pytest.raises(ValueError): financing(100,101,0,20)

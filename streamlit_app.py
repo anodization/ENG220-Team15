@@ -3,12 +3,13 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 from analysis import load_and_clean
+from models import assumptions, staffing, local_match, match_balance, financing, waterline_scenarios, planning_grant
 
 TEAL = "#177E89"
 GOLD = "#D59A44"
 PAGES = ["Project overview", "Capital projects", "System deficiencies",
          "Agency assistance", "Utility finances", "Community comparisons",
-         "Funding and policy", "Research sources"]
+         "Funding and policy", "Financial models", "Project milestones", "Research sources"]
 
 @st.cache_data
 def data():
@@ -41,6 +42,143 @@ def funding_chart(df, key, y="project"):
     fig.update_xaxes(tickprefix="$",tickformat="~s")
     chart(fig,key)
 
+def roadmap():
+    for title,owners,description in [
+        ("Days 1–30: Reconcile records","Village, NMFA, NMED and USACE","Collect application and score histories, active awards, current match obligations, violations and La Loma status."),
+        ("Days 31–60: Close design gaps","Village, engineers and DFA","Update scopes, cost estimates, preliminary engineering reports, permits, ICIP priorities and funding paths."),
+        ("Days 61–90: Apply and assign responsibility","Village and program agencies","Seek written eligibility decisions, submit applications that are ready, and set an accountable owner and dated milestone for each project.")
+    ]:
+        st.markdown(f"**{title}** — {owners}")
+        st.write(description)
+
+def desalination_section(t):
+    st.header("Desalination: separate design and construction records")
+    d=t["desalination"].set_index("record_id")
+    s,j=d.loc["SWS-2025"],d.loc["J2445"]
+    a,b,c=st.columns(3)
+    a.metric("2025 design selection",f"${s.amount_usd:,.0f}")
+    b.metric("J2445 appropriation",f"${j.amount_usd:,.0f}")
+    c.metric("Estimated design output",f"{s.projected_gpd:,.0f} gal/day")
+    st.write("NMED and the Office of the State Engineer selected Cuba for desalination design through the 2025 Strategic Water Supply program. The projected daily production is not an operating measurement. LFC separately reports a state construction appropriation. The records cover different purposes and are not interchangeable cash balances.")
+    st.subheader("J2445 appropriation — as of June 2026")
+    amounts=pd.DataFrame({"Appropriation":["J2445"],"Expended":[j.expended_usd],"Remaining":[j.balance_usd]})
+    fig=px.bar(amounts,x=["Expended","Remaining"],y="Appropriation",orientation="h",color_discrete_sequence=[TEAL,GOLD],labels={"value":"US dollars","variable":"Financial status"})
+    fig.update_xaxes(tickprefix="$",tickformat="~s")
+    chart(fig,"j2445_balance")
+    a,b,c=st.columns(3)
+    a.metric("Expended",f"${j.expended_usd:,.0f}")
+    b.metric("Remaining balance",f"${j.balance_usd:,.0f}")
+    c.metric("Expended in last quarter",f"${j.last_quarter_expended_usd:,.0f}")
+    st.write(f"The report shows {j.expended_usd/j.amount_usd:.1%} of the appropriation expended, a green progress rating and phase Other. It also states that no substantive progress was reported in the last quarter. The reversion date is {j.reversion_date}. These are financial and reporting records, not a percentage of construction complete or proof that water is being produced.")
+    st.write("Our proposal is to reconcile the design selection and construction appropriation with their actual signed agreements and milestones before requesting funding for a separate missing phase.")
+    table(t["desalination"],"desalination")
+    refs(t,"SWS2025","LFC26Q4")
+
+def funding_paths(t,key):
+    st.subheader("Which funding program fits each project?")
+    st.write("This matrix gives Cuba a starting point for agency conversations. Each phase must be screened for eligibility, existing commitments and scope. Drinking-water financing and wastewater financing are separate programs.")
+    p=t["funding_paths"]
+    table(p,key)
+    refs(t,"ICIP","USACE","LALOMA_EA","DWSRF","CWSRF","P13","WPF","SWS2025","LFC26Q4")
+
+def financial_models(t):
+    st.header("Financial models from our presentation")
+    st.write("These calculations show how different funding or staffing assumptions change costs. The models are useful for asking better questions about real offers; none is an approved grant, quote, or loan. Default inputs come from the presentation or the original sources described in the assumptions table.")
+    inputs=t["model_inputs"]
+    selected=st.radio("Choose a model",["Shared operator costs","La Loma matching funds","Waterline financing","USDA planning grant"],horizontal=True)
+    if selected=="Shared operator costs":
+        s=assumptions(inputs,"staffing")
+        st.subheader("Shared certified operator versus dedicated wage")
+        st.write("A small water system may need trained staff but not be able to carry every staffing cost alone. Slide 15 compares a dedicated annual wage of $47,500 with an assumed shared-service rate of $65 per hour. The crossover is a cost illustration, not a staffing recommendation.")
+        a,b=st.columns(2)
+        wage=a.number_input("Dedicated annual wage (USD)",min_value=0.0,max_value=1000000.0,value=float(s["annual_wage"]),step=500.0)
+        rate=b.number_input("Shared service rate (USD/hour)",min_value=1.0,max_value=1000.0,value=float(s["hourly_rate"]),step=5.0)
+        hours=st.slider("Required coverage hours per year",0,8760,500,10)
+        v=staffing(wage,rate,hours)
+        a,b,c=st.columns(3)
+        a.metric("Dedicated wage",f"${v['dedicated']:,.0f}")
+        b.metric("Shared coverage",f"${v['shared']:,.0f}")
+        c.metric("Cost crossover",f"{v['break_even_hours']:,.1f} h/year")
+        end=max(1400,hours,min(8760,v["break_even_hours"]*1.15))
+        x=sorted(set([i*end/100 for i in range(101)]+[hours]+([v["break_even_hours"]] if v["break_even_hours"]<=end else [])))
+        df=pd.DataFrame({"Annual hours":x,"Dedicated wage":[wage]*len(x),"Shared service":[rate*i for i in x]})
+        fig=px.line(df,x="Annual hours",y=["Dedicated wage","Shared service"],color_discrete_sequence=[GOLD,TEAL],labels={"value":"Annual cost (USD)","variable":"Staffing option"})
+        if v["break_even_hours"]<=end:
+            fig.add_vline(x=v["break_even_hours"],line_dash="dash")
+        chart(fig,"staffing_model")
+        st.latex(r"h_{break-even}=W/r")
+        st.caption("W is annual wage and r is hourly shared-service rate. Benefits, travel, emergency response, certification coverage and other costs are excluded. If the crossover exceeds 8,760 hours, it is outside a single year's available clock hours. Equal dollar costs do not establish equivalent service.")
+        table(df,"staffing_scenario")
+        refs(t,"P10","P11","NOV")
+    elif selected=="La Loma matching funds":
+        m=assumptions(inputs,"match")
+        st.subheader("Federal and local cost share")
+        st.write("USACE announced an approximate $2 million La Loma project with a 75% federal and 25% local cost share. The presentation also tests an initial-increment local share of $470,469 and a hypothetical $250,000 state contribution. Only the split and approximate announced scope are confirmed here; the exact increment needs the signed agreement.")
+        mode=st.radio("Scenario",["Announced approximate budget","Presentation initial-increment model"],key="match_mode")
+        if mode=="Announced approximate budget":
+            cost=st.number_input("Project cost (USD)",min_value=0.0,value=float(m["announced_budget"]),step=10000.0)
+            federal=st.slider("Federal share (%)",0,100,int(m["federal_pct"]))
+            aid=st.number_input("Hypothetical eligible state assistance (USD)",min_value=0.0,value=0.0,step=10000.0,key="announced_aid")
+            v=local_match(cost,federal,aid)
+            st.metric("Federal share",f"${v['federal']:,.0f}")
+        else:
+            local=st.number_input("Unverified initial local share (USD)",min_value=0.0,value=float(m["initial_local"]),step=1000.0)
+            aid=st.number_input("Hypothetical eligible state assistance (USD)",min_value=0.0,value=float(m["state_assistance"]),step=10000.0,key="initial_aid")
+            v=match_balance(local,aid)
+        a,b,c=st.columns(3)
+        a.metric("Local share before assistance",f"${v['local']:,.0f}")
+        b.metric("Hypothetical assistance applied",f"${v['aid_applied']:,.0f}")
+        c.metric("Remaining local share",f"${v['remaining']:,.0f}")
+        df=pd.DataFrame({"Scenario":["Local portion"],"Hypothetical state assistance":[v["aid_applied"]],"Remaining local portion":[v["remaining"]]})
+        chart(px.bar(df,x=["Hypothetical state assistance","Remaining local portion"],y="Scenario",orientation="h",color_discrete_sequence=[TEAL,GOLD],labels={"value":"US dollars","variable":"Local share"}),"match_model")
+        st.caption("Assistance is capped at the local share in this calculation. DFA must confirm whether the agreement and match are eligible; no state contribution is assumed to have been awarded.")
+        table(pd.DataFrame([v]),"match_scenario")
+        refs(t,"USACE","P09","LALOMA_EA")
+    elif selected=="Waterline financing":
+        w=assumptions(inputs,"waterline")
+        st.subheader("What would Cuba have to repay?")
+        st.write("The Highway 550 waterline is listed at $4.8 million total cost and $4.7 million not yet funded in the ICIP. Slide 19 models three possible financing arrangements for the full cost. The forgiveness and grant percentages are examples, not offers.")
+        basis=st.radio("Cost basis",["Total ICIP estimate","ICIP listed gap","Custom cost"])
+        cost=float(w["total_cost"] if basis=="Total ICIP estimate" else w["unfunded_cost"]) if basis!="Custom cost" else st.number_input("Custom eligible cost (USD)",min_value=0.0,value=float(w["total_cost"]),step=10000.0)
+        df=waterline_scenarios(cost,w["forgiveness_pct"],w["grant_pct"])
+        display=df.rename(columns={"principal":"Repayable principal","nonrepayable":"Grant or forgiven principal"})
+        chart(px.bar(display,x=["Repayable principal","Grant or forgiven principal"],y="scenario",orientation="h",color_discrete_sequence=[GOLD,TEAL],labels={"value":"US dollars","variable":"Financing","scenario":""}),"waterline_model")
+        table(df,"waterline_comparison")
+        st.subheader("Try a loan repayment scenario")
+        pct=st.slider("Nonrepayable portion (%)",0,100,int(w["grant_pct"]))
+        a,b=st.columns(2)
+        rate=a.number_input("Annual interest rate (%)",min_value=0.0,max_value=25.0,value=0.0,step=.25)
+        years=b.number_input("Repayment period (years)",min_value=1,max_value=50,value=20)
+        v=financing(cost,pct,rate,years)
+        a,b,c=st.columns(3)
+        a.metric("Repayable principal",f"${v['principal']:,.0f}")
+        b.metric("Annual payment",f"${v['annual_payment']:,.0f}")
+        c.metric("Total repaid",f"${v['total_repaid']:,.0f}")
+        st.write("The payment calculation assumes equal annual payments and a fixed rate with no fees. At zero interest, the annual payment is principal divided by years. Actual loan schedules, project eligibility, affordability and existing commitments must be checked with the agency.")
+        table(pd.DataFrame([{"cost_usd":cost,"nonrepayable_pct":pct,"annual_rate_pct":rate,"years":years,**v}]),"waterline_repayment")
+        refs(t,"ICIP","P06","P13","FY24")
+    else:
+        p=assumptions(inputs,"planning")
+        st.subheader("USDA predevelopment planning grant")
+        st.write("USDA's planning grant can pay up to 75% of eligible planning costs, with a $60,000 maximum. Slide 20 uses an $80,000 study to show where the cap is reached. Eligibility, eligible costs and actual awards are decided by USDA.")
+        cost=st.number_input("Eligible planning cost (USD)",min_value=0.0,value=float(p["eligible_cost"]),step=5000.0)
+        v=planning_grant(cost,p["max_pct"],p["max_grant"])
+        a,b=st.columns(2)
+        a.metric("Maximum potential grant",f"${v['grant']:,.0f}")
+        b.metric("Applicant portion",f"${v['applicant']:,.0f}")
+        end=max(160000,cost)
+        x=sorted(set([i*end/100 for i in range(101)]+[cost,80000]))
+        df=pd.DataFrame({"Eligible cost (USD)":x,"Maximum potential grant (USD)":[planning_grant(c,p["max_pct"],p["max_grant"])["grant"] for c in x]})
+        fig=px.line(df,x="Eligible cost (USD)",y="Maximum potential grant (USD)",color_discrete_sequence=[TEAL])
+        fig.add_scatter(x=[cost],y=[v["grant"]],mode="markers",name="Selected cost",marker=dict(color=GOLD,size=11))
+        chart(fig,"planning_model")
+        st.latex(r"G=\min(0.75C,60000)")
+        st.caption("This is the maximum under the stated program rules, not a promised grant. The Village could also ask NMFA about TAP as a separate planning option.")
+        table(pd.DataFrame([{"eligible_cost_usd":cost,**v}]),"planning_scenario")
+        refs(t,"P14","P02")
+    with st.expander("Model inputs and provenance"):
+        table(inputs,"presentation_assumptions")
+
 def main():
     st.set_page_config(page_title="Cuba Water Research | Team 15",layout="wide",initial_sidebar_state="expanded")
     st.markdown("""<style>
@@ -48,7 +186,7 @@ def main():
     section[data-testid="stSidebar"] div.stButton button {justify-content:flex-start; text-align:left; min-height:43px; border-radius:7px; font-weight:550;}
     .block-container {padding-top:2.4rem; max-width:1350px;}
     </style>""", unsafe_allow_html=True)
-    if "water_page" not in st.session_state:
+    if st.session_state.get("water_page") not in PAGES:
         st.session_state.water_page=PAGES[0]
     with st.sidebar:
         st.header("Explore our research")
@@ -77,6 +215,12 @@ def main():
         b.metric("Listed as not yet funded",f"${gap/1e6:.3f}M")
         c.metric("Share not yet funded",f"{gap/total:.1%}")
         st.write("The capital plan shows a large gap between the cost of the projects and the money listed as funded. A 2025 state notice also describes problems with water equipment, maintenance, staffing and management. The FY2024 financial report shows that the utility's operating expenses were greater than its operating revenues. Together, these records show why paying for construction alone is not enough: the Village also needs the people and resources to operate and maintain the system.")
+        st.subheader("Desalination: funding already identified")
+        d=t["desalination"].set_index("record_id")
+        a,b=st.columns(2)
+        a.metric("2025 SWS design selection",f"${d.loc['SWS-2025','amount_usd']/1e6:.1f}M")
+        b.metric("Separate J2445 appropriation",f"${d.loc['J2445','amount_usd']/1e6:.1f}M")
+        st.write("These are separate records for desalination design and construction. The selection is not proof of payment or a finished facility. Neither amount is subtracted from the four-project ICIP funding gap. See Capital projects for the dated expenditure record.")
         st.subheader("Our coalition proposal")
         st.write("We propose that Cuba receive support for the projects that are most important to the Village. A coalition of community members, engineers, water operators, funding specialists, attorneys and policymakers could help prepare designs and grant applications, build funding requests backed by evidence, and advocate for policies that make it easier for rural communities to improve their infrastructure. The Village would remain responsible for its decisions.")
         st.subheader("How this can help other rural communities")
@@ -84,7 +228,10 @@ def main():
         st.info("This research uses dated public records. The capital plan is not a current award ledger, and past deficiencies do not establish current drinking-water safety. This is a student research project, not an official Village website.")
         st.subheader("Funding shown in Cuba's capital plan")
         funding_chart(w,"overview_funding")
-        refs(t,"ICIP","NOV","FY24","NMPEER")
+        st.subheader("Our proposed 90-day plan")
+        roadmap()
+        st.write("The Funding and policy page explains all 16 actions by the organizations they target. The Project milestones page connects each project to a proposed next step. The Financial models page lets readers reproduce the presentation's what-if calculations.")
+        refs(t,"ICIP","NOV","FY24","NMPEER","SWS2025","LFC26Q4","P15","P16")
     elif page=="Capital projects":
         st.header("What needs to be built or replaced?")
         st.write("New Mexico's Infrastructure Capital Improvement Plan (ICIP) is a five-year list of the projects that communities want to complete. The Village's FY2026–2030 plan includes four water and wastewater projects and two park projects. The graph separates the money listed as funded from the amount the plan still requests. It is not a list of actual expenditures.")
@@ -103,6 +250,10 @@ def main():
         st.write("The April 2025 USACE announcement described a planned 450,000-gallon tank. A January 2026 draft environmental assessment describes a proposed 470,000-gallon replacement. It also reports that the existing system serves around 1,500 year-round residents, which is different from the population living inside the Village boundaries. The assessment explains the need for replacement and the condition of the old tank at the time of the report. Neither document proves the new tank has been completed.")
         table(t["observations"][t["observations"].source_id=="LALOMA_EA"],"la_loma_assessment")
         refs(t,"ICIP","USACE","LALOMA_EA","P07","P08")
+        st.divider()
+        desalination_section(t)
+        st.divider()
+        funding_paths(t,"capital_paths")
     elif page=="System deficiencies":
         st.header("Problems identified in the water system")
         st.write("The New Mexico Environment Department (NMED) inspects public water systems. A February 2025 notice lists 12 deficiencies following an August 2024 sanitary survey. We grouped those entries by the part of the system involved, rather than counting them as separate current violations.")
@@ -130,7 +281,7 @@ def main():
         fig.update_xaxes(dtick=1,range=[yr[0]-.5,yr[1]+.5])
         chart(fig,"assistance")
         st.caption("2026 is a partial year. A blank year means no actions were listed in this extract, not that no assistance occurred.")
-        st.write("The records show that Cuba has already received some forms of help. They do not say how much money was awarded or whether individual repairs were completed. Our proposal is to connect these assistance programs with specific Village priorities and track the work that follows.")
+        st.write("The records show that Cuba has received some forms of help. A Drinking Water Watch action coded TAP does not establish an NMFA Technical Assistance Program award. These records do not say how much money was awarded or whether individual repairs were completed. Our proposal is to connect the right assistance with specific Village priorities.")
         table(d,"assistance")
         refs(t,"DWW","P02","P15","P16")
     elif page=="Utility finances":
@@ -192,47 +343,60 @@ def main():
         table(c,"funding_cases")
         refs(t,"ANTHONY","MAG2024","EPACASE")
     elif page=="Funding and policy":
-        st.header("Funding programs and policy solutions")
-        st.write("Our 16 research questions cover barriers from planning and funding through construction and maintenance. The programs listed here are possible resources for Cuba. We use the original laws and agency descriptions to explain what each program does, rather than assuming the Village qualifies or has been denied.")
-        explanations=[
-        "The 2026 law ranks projects using readiness, matching contributions, regional impact, public health and other criteria. Completed designs and a clear explanation of need may help an eligible application.",
-        "NMFA offers eligible systems free planning and professional assistance, including engineering, mapping, accounting and legal work. This could help Cuba prepare projects it cannot afford to design alone.",
-        "HB 109 temporarily allows qualifying Water Project Fund financing without individual legislative approval through the statutory 2029 deadline. This may reduce a step in the approval process.",
-        "NMFA describes funding from senior severance tax bond proceeds and the Water Trust Fund. The coalition could examine whether project readiness or limited statewide money is a barrier.",
-        "DWSRF supports eligible water sources, treatment, lines, storage and controls. Cuba's drinking-water projects can be screened against those uses.",
-        "NMFA lists zero-interest loans for disadvantaged public entities and possible principal forgiveness. The Village's ability to repay matters as much as the construction cost.",
-        "The ICIP records local infrastructure priorities. A clear project scope and priority list can help the Village explain its needs to agencies and lawmakers.",
-        "Capital outlay is state funding for physical infrastructure. A request should describe the work, cost, ownership and the project phase it would complete.",
-        "The New Mexico Match Fund can help eligible applicants meet federal matching requirements. This could make a federal partnership more affordable.",
-        "New Mexico's Regional Water System Resiliency Act creates a framework for regional water authorities. Shared operators or services may reduce pressure on small systems.",
-        "EPA describes several partnership options, including informal cooperation and contract services. The Village could explore these without immediately giving up ownership.",
-        "The 2025 USACE announcement describes a phased La Loma project and a 75/25 cost share; the January 2026 draft assessment describes a later proposed tank size. The Village's actual obligations depend on the project agreement and phase.",
-        "USDA Rural Development offers loans and grants for eligible rural water and sewer projects. Combining programs may help address a larger infrastructure need.",
-        "USDA's predevelopment grants can cover up to the lesser of $60,000 or 75% of eligible planning costs. The remaining match still needs to come from eligible sources.",
-        "DFA's Capital Navigation and Funding Bureau helps communities identify funding options. It could help match Cuba's projects to the right programs.",
-        "NMED's capital outlay process includes agreements, project management and reimbursements. Tracking those steps can help identify why an awarded project is delayed."
-        ]
-        q=st.text_input("Search barriers or programs",placeholder="Try staffing, match or engineering")
-        for row in t["barriers"].itertuples():
-            description=explanations[int(row.section)-1]
-            if q.lower() not in (row.barrier+" "+description+" "+row.next_question).lower():
-                continue
-            with st.expander(f"{row.section}. {row.barrier}"):
-                st.write(description)
-                st.caption("Evidence: "+row.evidence_status)
-                st.write("Question for the coalition: "+row.next_question)
+        st.header("16 actions for funding and delivery")
+        st.write("Our research began with 16 possible problems. We turned them into proposals aimed at the organizations and programs that can actually help Cuba. The original point numbers are kept to match the presentation, but the actions are arranged by their common funding agency or initiative. We distinguish what the records show from what the Village and coalition propose to do.")
+        p=t["barriers"]
+        target=st.selectbox("Choose an organization or initiative",["All organizations and initiatives"]+list(p.target.unique()))
+        q=st.text_input("Search proposals",placeholder="Try planning, staffing, match or La Loma")
+        if target!="All organizations and initiatives":
+            p=p[p.target==target]
+        p=p[p.astype(str).apply(lambda x:x.str.contains(q,case=False,regex=False)).any(axis=1)]
+        if p.empty:
+            st.info("No proposals match this search.")
+        for name,group in p.groupby("target",sort=False):
+            st.subheader(name)
+            for row in group.itertuples():
+                with st.expander(f"{row.section}. {row.action}"):
+                    st.markdown("**What the program does**")
+                    st.write(row.program)
+                    st.markdown("**Who is responsible**")
+                    st.write(row.responsible_agency)
+                    st.markdown("**What we know about Cuba**")
+                    st.write(row.documented_status)
+                    st.markdown("**What Cuba could gain**")
+                    st.write(row.potential_benefit)
+                    st.markdown("**Our proposed next step**")
+                    st.write(row.next_move)
+                    for sid in row.source_ids.split(";"):
+                        r=t["sources"].set_index("source_id").loc[sid]
+                        st.markdown(f"[{r.title}]({r.url}) — {r.agency}")
+        st.download_button("Download these proposals",p.to_csv(index=False),file_name="funding_proposals.csv",mime="text/csv")
+        st.divider()
+        funding_paths(t,"policy_paths")
+        st.write("Use Financial models to explore the potential staffing costs, local match, waterline financing and planning grant calculations from the presentation.")
+    elif page=="Financial models":
+        financial_models(t)
+    elif page=="Project milestones":
+        st.header("From funding to completed infrastructure")
+        st.write("Funding announcements, spending records and construction are different stages of a project. This ledger brings together the public records we have about Cuba's water projects and identifies a specific proposed next step. It does not assign work to an individual or claim that unknown permits or contracts are missing.")
+        p=t["project_milestones"]
+        selected=st.multiselect("Choose projects",list(p.project),default=list(p.project))
+        d=p[p.project.isin(selected)]
+        table(d,"project_milestones")
+        for row in d.itertuples():
+            with st.expander(row.project+" — "+row.record_date):
+                st.write("**Recorded stage:** "+row.documented_stage)
+                st.write("**Recorded funding:** "+row.documented_funding)
+                st.write("**Agency to contact:** "+row.agency_to_contact)
+                st.write("**Proposed next milestone:** "+row.next_milestone)
                 for sid in row.source_ids.split(";"):
                     r=t["sources"].set_index("source_id").loc[sid]
-                    st.markdown(f"[{r.title}]({r.url}) — {r.agency}")
-        st.subheader("Matching funds calculator")
-        st.write("Some federal programs require the local applicant to cover part of a project. The example starts with the $2 million and 75% federal share announced by USACE for La Loma in April 2025. Change the cost and percentage to see how the local share changes.")
-        cost=st.number_input("Project cost (USD)",min_value=0,value=2000000,step=10000)
-        federal=st.slider("Federal share (%)",0,100,75)
-        a,b=st.columns(2)
-        a.metric("Federal share",f"${cost*federal/100:,.0f}")
-        b.metric("Local share",f"${cost*(100-federal)/100:,.0f}")
-        st.caption("Illustration only; the calculator does not establish eligibility or a current obligation.")
-        refs(t,"P12","P09")
+                    st.markdown(f"[{r.title}]({r.url})")
+        st.caption("Unverified means the available records do not establish a status. Unassigned means we have not assumed that an individual has accepted responsibility. J2445's reversion date is not a construction deadline.")
+        st.subheader("The proposed 90-day route")
+        roadmap()
+        st.write("The goal is to move verified projects toward eligible applications, not to promise construction within 90 days. The Village and the responsible agencies decide whether and how each action is carried out.")
+        refs(t,"P15","ICIP","P16","USACE","LALOMA_EA","SWS2025","LFC26Q4","CWSRF")
     else:
         st.header("Research sources and data")
         st.write("Every dataset has source IDs that point to the original records below. We use government documents and agency reports, with dates and descriptions so that readers can check the information. Some links describe funding rules rather than measured data.")
@@ -245,6 +409,9 @@ def main():
         st.subheader("Other dated observations")
         st.write("These records include individual measurements and project details. They use different units and should not be added together.")
         table(t["observations"],"observations")
+        st.subheader("Presentation model assumptions")
+        st.write("These inputs are kept separately from reported funding and measurements. The provenance column explains which values are hypothetical, which are approximate public figures, and which are program limits.")
+        table(t["model_inputs"],"model_inputs")
         st.markdown("[Research methods](https://github.com/anodization/ENG220-Team15/blob/main/docs/Research_Methods.md) · [Data guide](https://github.com/anodization/ENG220-Team15/blob/main/docs/Data_Guide.md)")
     st.divider()
     st.caption("ENG 220 Team 15 | Kareem El-kady, Mohammad Abdelrahman, Hatem Abuzahra, Gray Sherwood and Gunnar Casuse")

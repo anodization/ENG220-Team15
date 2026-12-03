@@ -1,0 +1,14 @@
+model,parameter,value,unit,provenance,slide
+staffing,annual_wage,47500,USD/year,Illustrative wage benchmark inferred from slide 15 crossover; not a Cuba salary,15
+staffing,hourly_rate,65,USD/hour,Assumed shared operator rate; not a quote,15
+match,announced_budget,2000000,USD,Approximate cost in April 2025 USACE announcement,11
+match,federal_pct,75,percent,USACE announced federal share,11
+match,initial_local,470469,USD,Unverified initial-increment figure in slide 18,18
+match,state_assistance,250000,USD,Hypothetical eligible assistance; not an award,18
+waterline,total_cost,4800000,USD,FY2026-2030 ICIP total estimate,19
+waterline,unfunded_cost,4700000,USD,FY2026-2030 ICIP listed gap,13
+waterline,forgiveness_pct,90,percent,Hypothetical scenario; not an offer,19
+waterline,grant_pct,75,percent,Hypothetical scenario; not an offer,19
+planning,eligible_cost,80000,USD,Illustrative planning scope,20
+planning,max_pct,75,percent,USDA PPG program limit subject to eligibility,20
+planning,max_grant,60000,USD,USDA PPG program cap subject to eligibility,20

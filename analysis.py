@@ -42,7 +42,22 @@ def load_and_clean():
     if f['Total operating revenues'] != f['Service charges'] + f['State operating grants'] or f['Total operating expenses'] != f['Other operating expenses'] + f['Depreciation'] or f['Operating income (loss)'] != f['Total operating revenues'] - f['Total operating expenses']: raise ValueError('FY2024 audit values do not reconcile')
     # Do not deduplicate repeated regulatory codes at distinct facilities or same-day actions.
     if tables['assistance'].duplicated().any(): raise ValueError('Duplicate assistance row: verify source before removing')
-    if not all(set(s.split(';'))<=source_ids for s in tables['barriers'].source_ids): raise ValueError('Invalid barrier sources')
+    for name,t in tables.items():
+        if 'source_ids' in t and not all(set(s.split(';'))<=source_ids for s in t.source_ids):
+            raise ValueError(f'Invalid source references in {name}')
+    actions=tables['barriers']
+    if list(actions.section)!=[1,3,4,2,5,6,15,16,9,7,8,10,11,12,13,14] or actions.target.nunique()!=5:
+        raise ValueError('Proposal order or grouping does not match the presentation')
+    if actions.isna().any().any():
+        raise ValueError('Missing proposal details')
+    j=tables['desalination'].set_index('record_id').loc['J2445']
+    if j.expended_usd+j.balance_usd!=j.amount_usd or not 0<=j.last_quarter_expended_usd<=j.expended_usd:
+        raise ValueError('J2445 amounts do not reconcile')
+    if tables['desalination'].set_index('record_id').loc['SWS-2025',['expended_usd','balance_usd']].notna().any():
+        raise ValueError('Do not treat a selection as an expenditure ledger')
+    inputs=tables['model_inputs']
+    if inputs[['model','parameter']].duplicated().any() or inputs.value.isna().any() or (inputs.value<0).any():
+        raise ValueError('Invalid model assumptions')
     for name, parts, total in [('nm_comparison',['funded_to_date_usd','not_yet_funded_usd'],'total_cost_usd'),('funding_cases',['repayable_usd','nonrepayable_usd'],'reported_financing_usd')]:
         d=tables[name]
         if d[parts+[total]].isna().any().any() or (d[parts+[total]]<0).any().any() or not (d[parts].sum(axis=1)==d[total]).all():
@@ -76,5 +91,7 @@ def run():
     fig,ax=plt.subplots(figsize=(8,4)); peers.div(1e6).plot.barh(stacked=True,ax=ax,color=['#177E89','#D59A44']);ax.set_xlabel('Millions of USD');ax.set_title('Water and wastewater plans: selected NM villages');ax.legend(['Funded to date','Not yet funded']);save(fig,'nm_comparison.png')
     cases=t['funding_cases'].set_index('community')[['repayable_usd','nonrepayable_usd']]
     fig,ax=plt.subplots(figsize=(9,4));cases.div(1e6).plot.barh(stacked=True,ax=ax,color=['#177E89','#D59A44']);ax.set_xlabel('Millions of USD');ax.set_title('Selected funding cases (reported financing)');ax.legend(['Repayable','Nonrepayable']);save(fig,'funding_cases.png')
+    from models import export_models
+    export_models(t, FIG)
     print(json.dumps(summary,indent=2));return summary
 if __name__=='__main__': run()
