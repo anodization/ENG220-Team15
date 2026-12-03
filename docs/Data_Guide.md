@@ -25,7 +25,7 @@ One row is a line from the FY2024 financial report. fiscal_year is the year, fun
 Each row records a specific dated fact or proposal: date (YYYY-MM-DD or YYYY-MM when only a month is reported), metric, value, unit, meaning and source_id. The meaning column explains important limits, such as whether a tank was planned or a pressure reading was local. Values in different units should not be graphed together.
 
 ## barriers.csv
-Each row is one of our 16 research questions. section is the question number, barrier is the possible obstacle, source_ids are separated by semicolons, next_question is what the coalition would ask, and evidence_status distinguishes historical evidence from unconfirmed causes. P01–P16 refer to the matching policy sources.
+Each row is one of our 16 proposed actions. section is the original question number, target is the common organization or initiative, action is the proposal title, responsible_agency lists the actual decision makers, program explains the funding or policy tool, documented_status describes what the available records show, potential_benefit explains why it could help, and next_move is our proposed action. source_ids are separated by semicolons; P01–P16 are the matching policy references. The row order follows the presentation.
 
 ## sources.csv
 source_id is the lookup key, agency is the publisher, title identifies the record, record_date gives its date or period, url opens the record, and scope_note explains its use. Some sources describe the same program from different angles. They are references, not independent statistical observations.
@@ -38,3 +38,15 @@ One row is a selected project reported by USDA, EPA or the New Mexico Legislativ
 
 ## priority_examples.csv
 One row is an example from the September FY2027 DWSRF base/general supplemental list. system, system_id, county and population_served describe the public water system; project is its proposed work; requested_usd is its request; status says whether it was recommended in that cycle; score is the published rank score when present. Empty scores were not reported for the listed pre-applications. This is a selected sample, not a complete statewide list.
+
+## desalination.csv
+One row is one dated funding record. record_id identifies the selection or appropriation; record_date is the source period; program, scope and record_type describe what the funding is for and what stage it is at. amount_usd is the reported selection or appropriation amount. expended_usd is cumulative spending and last_quarter_expended_usd is spending during the quarter (already included in the cumulative figure); balance_usd is the reported remaining appropriation. projected_gpd is the estimated gallons of potable water per day. reversion_date is when an appropriation is scheduled to revert, not when construction must be complete. reported_phase, reported_rating and reported_status are the agency's reporting fields; source_id links to the record. Empty values were not established by that source or do not apply. Do not sum selection and appropriation amounts as available cash.
+
+## funding_paths.csv
+One row is one project or scope. project names the work, primary_path is the first program to investigate, other_path is another possible route, what_to_verify lists the important eligibility or scope questions, and source_ids point to the relevant records. These are proposed paths, not confirmed offers.
+
+## project_milestones.csv
+One row is one project scope or funding record. project identifies it; record_date is the date or period of the evidence; documented_stage and documented_funding summarize what the source establishes; agency_to_contact is our suggested contact; next_milestone is the proposed next action. permit_status, contractor_or_bid, assigned_owner and target_date make uncertainty visible. Unverified is not a finding that the item is missing, and unassigned does not mean nobody at the Village is working on it. The reversion date for J2445 is a funding date. source_ids link to evidence.
+
+## model_inputs.csv
+One row is one input to a calculation. model identifies which of the four models uses it; parameter is its variable name; value and unit give the numerical input; provenance explains whether the value is a program rule, a historical estimate or a hypothetical assumption; slide is the relevant presentation page. This file is not a dataset of actual spending or employment costs.

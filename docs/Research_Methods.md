@@ -1,7 +1,7 @@
 # Research methods
 
 ## 1. What we wanted to find out
-Our project looks at why Cuba has difficulty funding and completing its water infrastructure projects. We wanted to find out whether the main problem is the cost of the equipment, the ability to apply for money, a shortage of staff, or a combination of these things. Our 16 research questions cover these different possibilities.
+Our project looks at why Cuba has difficulty funding and completing its water infrastructure projects. We wanted to find out whether the main problem is the cost of the equipment, the ability to apply for money, a shortage of staff, or a combination of these things. Our 16 research questions became practical proposals aimed at the organizations that can help: the Water Trust Board, NMFA, DFA, state policy and regional partnerships, and federal water programs. We keep the original question numbers so the dashboard follows the Village presentation.
 
 ## 2. Finding the data
 We used state and federal government records because they tell us what was actually reported, rather than just what someone thinks happened. We looked for the Village of Cuba's capital improvement plan (entity 29003), the public water system (NM3509023), and the Village water and sewer fund (#500). We also looked at funding program rules and examples from other small communities. These identifiers are important because the Village, the school district and the surrounding ZIP code are not the same area.
@@ -30,3 +30,18 @@ The Python script creates bar graphs for project funding, deficiency categories,
 
 ## 7. What the data can and cannot tell us
 The records show a large planned funding gap and historical maintenance and financial problems. They do not identify every cause of delays or establish current water safety. Operating loss includes depreciation, which is not the same as cash paid out. The ICIP is a planning document, not a record of money spent. Our suggestions are based on these findings and on how funding programs work, not on a claim that the Village has already agreed to them.
+
+## 8. Desalination and project delivery
+We read the 2025 NMED Strategic Water Supply selection list and the LFC capital outlay report for June 2026 (page 24, J2445). The $11.7 million design selection and the $1.5 million construction appropriation are different records. For the construction appropriation we checked that $1,128,779 expended plus $371,221 remaining equals $1.5 million. The $520,141 spent in the last quarter is already part of the cumulative spending. It would be wrong to add the two funding records to the ICIP or use spending as a measure of physical progress. We kept blank values for amounts not established by the sources.
+
+We made a project funding matrix and a dated milestone ledger from the records. For each project, we list the documented stage, funding information, the agency we would contact and a proposed next step. We do not invent contractor names, permits, owner assignments or construction dates. The 90-day plan describes what the Village and a proposed coalition could work toward, rather than guaranteed outcomes.
+
+## 9. Reproducing the presentation models
+The models use a separate CSV of inputs so that readers can tell which numbers are from public records and which are assumptions. Python and MATLAB calculate the same examples. The dashboard also lets readers change the inputs.
+
+- **Staffing (slide 15):** Dedicated annual wage W compared with shared cost r × h, where r is hourly rate and h is hours. W/r gives the crossover: $47,500 / $65 per hour = about 731 hours/year. This is a wage-only example, not a real staffing quote; it excludes benefits, travel, emergency support and other costs.
+- **La Loma (slides 11 and 18):** Federal share = cost × federal percentage; local share = cost minus federal share. Potential remaining local share = max(local share minus hypothetical eligible assistance, 0). The approximate $2 million and 75/25 split come from the USACE announcement. The exact initial $470,469 is unverified and the $250,000 state contribution is hypothetical. Subtracting them gives $220,469.
+- **Waterline (slide 19):** Repayable principal = cost × (1 minus nonrepayable percentage). At the $4.8 million total estimate, 100% loan, 90% forgiveness and 75% grant leave $4.8M, $480K and $1.2M in principal. The plan separately lists $4.7M not yet funded. The optional equal annual payment is P/n at zero interest or P × r / (1 − (1+r)^(-n)) for a fixed positive annual rate r and n years. This is an illustrative loan with no fees, not an actual agency offer.
+- **USDA planning grant (slide 20):** Maximum potential grant = min(0.75 × eligible cost, $60,000). Applicant portion = eligible cost minus grant. At $80,000, the amounts are $60,000 and $20,000. Actual grant eligibility and amounts depend on USDA.
+
+Run analysis.py to generate all Python figures and cleaned tables. Run matlab/plot_presentation_models.m to reproduce the four model figures and the J2445 balance chart using the same inputs. Neither script needs live access to the source websites.

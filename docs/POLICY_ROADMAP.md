@@ -11,7 +11,11 @@ We propose bringing together people who can help the Village get water projects 
 | Project delays | Keep a simple record of each project's phase, funding and responsible organization. | Milestones completed and records updated. |
 | Policy | Work with residents and lawmakers on barriers that existing programs cannot solve. | Specific policy requests supported by evidence and community input. |
 
-## Proposed steps
-In the first month, the coalition would work with the Village to agree on its priorities and review the funding and engineering status of each project. In the second month, the team would connect the Village to funding programs and identify missing application requirements. In the third month, the coalition would aim to support an eligible application or prepare a policy request. These are proposed milestones, not commitments from the Village or agencies.
+## Proposed 90-day plan
+- Days 1–30: The Village and partners would collect award agreements, application and score histories, match obligations, violation records and La Loma status. Reconcile the two desalination records separately.
+- Days 31–60: Engineers and DFA would help update the priority scopes, cost estimates, preliminary engineering reports, permits, ICIP priorities and funding paths.
+- Days 61–90: The Village would seek written eligibility decisions, submit ready applications and assign an accountable owner and dated milestone to each project.
+
+The goal is a verified next step, not a promise of completed construction in 90 days. The Village and agencies decide which steps to take. See data/barriers.csv for all 16 agency-based actions, data/funding_paths.csv for the suggested programs and data/project_milestones.csv for the evidence and next milestones.
 
 Other communities can use the same process: identify the problem, document it, find the people responsible, compare funding options, and track whether the project is actually completed.
