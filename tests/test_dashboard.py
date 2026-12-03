@@ -23,7 +23,7 @@ def test_model_pages():
         app.radio[0].set_value(name).run()
         assert not app.error and not app.exception, name
         if name=="La Loma matching funds":
-            app.radio(key="match_mode").set_value("Presentation initial-increment model").run()
+            app.radio(key="match_mode").set_value("Illustrative initial-phase match").run()
             assert not app.error and not app.exception
 
 def test_empty_filters_and_searches():

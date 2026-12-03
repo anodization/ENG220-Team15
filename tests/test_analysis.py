@@ -31,7 +31,7 @@ def test_comparisons_and_sources():
     assert (c.repayable_usd+c.nonrepayable_usd==c.reported_financing_usd).all()
     assert len(t['priority_examples'])==5
 
-def test_presentation_alignment():
+def test_proposal_groups_and_funding_records():
     t=load_and_clean()
     assert list(t['barriers'].section)==[1,3,4,2,5,6,15,16,9,7,8,10,11,12,13,14]
     assert t['barriers'].target.nunique()==5
