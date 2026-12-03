@@ -31,7 +31,7 @@ def test_comparisons_and_sources():
     assert (c.repayable_usd+c.nonrepayable_usd==c.reported_financing_usd).all()
     assert len(t['priority_examples'])==5
 
-def test_presentation_alignment():
+def test_proposal_groups_and_funding_records():
     t=load_and_clean()
     assert list(t['barriers'].section)==[1,3,4,2,5,6,15,16,9,7,8,10,11,12,13,14]
     assert t['barriers'].target.nunique()==5
@@ -55,3 +55,31 @@ def test_models():
     assert planning_grant(120000)=={'grant':60000,'applicant':60000}
     with pytest.raises(ValueError): staffing(47500,0,500)
     with pytest.raises(ValueError): financing(100,101,0,20)
+
+def test_loader_reads_changed_files(tmp_path):
+    import shutil
+    from pathlib import Path
+    from analysis import RAW
+    shutil.copytree(RAW,tmp_path/"data")
+    folder=tmp_path/"data"
+    before=load_and_clean(folder)
+    path=folder/"barriers.csv"
+    text=path.read_text(encoding="utf-8")
+    path.write_text(text.replace("Improve Water Project Fund ranking","Updated test title"),encoding="utf-8")
+    after=load_and_clean(folder)
+    assert before["barriers"].iloc[0].action != after["barriers"].iloc[0].action
+
+def test_missing_and_old_schema(tmp_path):
+    import shutil
+    from analysis import RAW
+    folder=tmp_path/"data"
+    shutil.copytree(RAW,folder)
+    path=folder/"desalination.csv"
+    path.unlink()
+    with pytest.raises(ValueError,match="Missing research table: desalination"):
+        load_and_clean(folder)
+    shutil.copy(RAW/"desalination.csv",path)
+    path=folder/"barriers.csv"
+    path.write_text(path.read_text(encoding="utf-8").replace("section,target,","section,old_target,",1),encoding="utf-8")
+    with pytest.raises(ValueError,match="missing required columns: target"):
+        load_and_clean(folder)

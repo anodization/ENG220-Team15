@@ -1,4 +1,4 @@
-"""Calculations for the four what-if models used in our presentation."""
+"""Calculations for four financial models for rural water projects."""
 import math
 from pathlib import Path
 import pandas as pd

@@ -21,14 +21,14 @@ The 2025 Strategic Water Supply selection lists $11.7 million for desalination d
 Our comparisons include San Ysidro and Reserve from the same capital plan, selected New Mexico DWSRF applications, and funding examples from Magdalena, Anthony and other states. We also compare planned needs per 2020 municipal resident, rather than treating the Village population as the water system's customer count.
 
 ## Our 16 proposals
-The proposals follow the same organization as our Village presentation. The numbers identify our original research questions, not rankings.
+We grouped our 16 proposals by the organizations and programs that could help Cuba. The numbers identify our original research questions, not rankings.
 - HB 109 & Water Trust Board: 1, 3.
 - NMFA financing & technical assistance: 4, 2, 5, 6.
 - DFA funding coordination: 15, 16, 9, 7.
 - State policy & regional cooperation: 8, 10, 11.
 - Federal water projects: 12, 13, 14.
 
-The dashboard explains each program, which organization is responsible, what is known about Cuba, and the next proposed step. It also includes a funding-path matrix, project milestone ledger, 90-day plan, and interactive models for staffing costs, La Loma matching funds, Highway 550 financing and USDA planning grants. The community comparison research is included to show how the same approach could help other rural systems.
+The dashboard explains what each program does, which organization is responsible and how it could help Cuba. We also included a table of funding options, a project status tracker, a proposed 90-day plan and four financial calculators. The community comparison research is included to show how the same approach could help other rural systems.
 
 ## Repository guide
 | File or folder | What it contains |
@@ -36,15 +36,15 @@ The dashboard explains each program, which organization is responsible, what is 
 | streamlit_app.py | Main dashboard |
 | app.py | Small compatibility file for the existing hosted app |
 | analysis.py | Reads and checks data and creates graphs |
-| models.py | Calculations and graphs for the presentation's four what-if models |
+| models.py | Calculations and graphs for our four financial models |
 | data/ | CSV files with the research records and source links |
 | docs/Research_Methods.md | How we collected, cleaned and analyzed the data |
 | docs/Data_Guide.md | Explanation of every dataset and its columns |
 | docs/POLICY_ROADMAP.md | Our proposed approach to funding and policy |
 | docs/PROJECT_STATUS_TEMPLATE.csv | Blank project tracking sheet for Village use |
-| matlab/ | MATLAB graphs for community comparisons and presentation models |
+| matlab/ | MATLAB graphs for community comparisons and financial models |
 | .devcontainer/ | Setup for GitHub Codespaces |
-| tests/ | Checks for the Python analysis |
+| tests/ | Checks for the data, calculations and dashboard |
 
 ## Run the dashboard on your computer
 
@@ -89,9 +89,9 @@ Open port 8501 in the Ports tab. Codespaces usage limits may apply.
 Open MATLAB R2020b or newer, change the Current Folder to this repository, and run:
 ```matlab
 run('matlab/plot_water_data.m')
-run('matlab/plot_presentation_models.m')
+run('matlab/plot_financial_models.m')
 ```
-Both scripts read the same CSVs and exports figures to figures/. MATLAB is optional; the web dashboard uses Python only.
+Both scripts read the same CSVs and export figures to figures/. MATLAB is optional; the web dashboard uses Python only.
 
 ## Sources and interpretation
 For the Python checks, install pytest with the same virtual environment and run `python -m pytest -q` (use the environment's Python executable). The tests check the financial calculations, source references, proposal order and dashboard pages.

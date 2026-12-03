@@ -20,8 +20,38 @@ def clean_projects(df):
     df['unfunded_pct']=100*df.not_yet_funded_usd/df.total_cost_usd.where(df.total_cost_usd>0)
     return df
 
-def load_and_clean():
-    tables={f.stem:pd.read_csv(f,dtype={'project_id':str,'code':str}) for f in sorted(RAW.glob('*.csv'))}
+# The app and analysis use the same files. Check the full schema before drawing anything.
+REQUIRED_COLUMNS = {
+    "projects": "project_id rank project sector funded_to_date_usd fy2026_usd fy2027_usd fy2028_usd fy2029_usd fy2030_usd total_cost_usd not_yet_funded_usd phased source_id".split(),
+    "sources": "source_id agency title record_date url scope_note".split(),
+    "barriers": "section target action responsible_agency program documented_status potential_benefit next_move source_ids".split(),
+    "deficiencies": "entry_id code facility category finding survey_date notice_date current_status source_id".split(),
+    "finance": "fiscal_year fund metric amount_usd source_id printed_page".split(),
+    "assistance": "date action_code action source_id".split(),
+    "observations": "date metric value unit meaning source_id".split(),
+    "nm_comparison": "community entity_code project_id project sector funded_to_date_usd not_yet_funded_usd total_cost_usd printed_page source_id municipal_population_2020 population_source_id".split(),
+    "funding_cases": "community state year project repayable_usd nonrepayable_usd reported_financing_usd funding_program result lesson source_id".split(),
+    "priority_examples": "system system_id county population_served project requested_usd status score source_id".split(),
+    "desalination": "record_id record_date program scope record_type amount_usd expended_usd last_quarter_expended_usd balance_usd projected_gpd reversion_date reported_phase reported_rating reported_status source_id".split(),
+    "funding_paths": "project primary_path other_path what_to_verify source_ids".split(),
+    "project_milestones": "project record_date documented_stage documented_funding agency_to_contact next_milestone permit_status contractor_or_bid assigned_owner target_date source_ids".split(),
+    "model_inputs": "model parameter value unit provenance".split(),
+}
+
+def load_and_clean(data_dir=None):
+    folder = Path(data_dir) if data_dir is not None else RAW
+    tables = {}
+    for name, columns in REQUIRED_COLUMNS.items():
+        path = folder / (name + ".csv")
+        if not path.is_file():
+            raise ValueError(f"Missing research table: {name}.csv")
+        frame = pd.read_csv(path, dtype={"project_id":str,"code":str})
+        missing = set(columns) - set(frame.columns)
+        if missing:
+            raise ValueError(f"{name}.csv is missing required columns: {', '.join(sorted(missing))}")
+        if frame.empty:
+            raise ValueError(f"{name}.csv contains no research records")
+        tables[name] = frame
     tables['projects']=clean_projects(tables['projects'])
     if tables['sources'].source_id.isna().any() or tables['sources'].source_id.duplicated().any(): raise ValueError('Missing or duplicate source ID')
     source_ids=set(tables['sources'].source_id)
@@ -47,7 +77,7 @@ def load_and_clean():
             raise ValueError(f'Invalid source references in {name}')
     actions=tables['barriers']
     if list(actions.section)!=[1,3,4,2,5,6,15,16,9,7,8,10,11,12,13,14] or actions.target.nunique()!=5:
-        raise ValueError('Proposal order or grouping does not match the presentation')
+        raise ValueError('Proposal numbers or organization groups are inconsistent')
     if actions.isna().any().any():
         raise ValueError('Missing proposal details')
     j=tables['desalination'].set_index('record_id').loc['J2445']
