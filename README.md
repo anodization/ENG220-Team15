@@ -1,5 +1,5 @@
 # Cuba, New Mexico | Water Infrastructure and Funding
-ENG 220 — Team 15, University of New Mexico
+ENG 220 — Team 5, University of New Mexico
 
 **[Open our Streamlit dashboard](https://eng220-team15-2026.streamlit.app/)**
 
